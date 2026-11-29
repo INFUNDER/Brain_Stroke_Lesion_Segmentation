@@ -41,3 +41,16 @@ def test_learning_curve_subsets_nested_and_stratified():
         q, h = set(s[str(f)]["25"]), set(s[str(f)]["50"])
         assert q < h <= set(splits[f]["train"])
         assert sum(protocol[c] == "A" for c in h) == 24 and sum(protocol[c] == "B" for c in h) == 16
+
+
+def test_context_rungs_with_one_decoder_output_skip_deep_supervision():
+    """nnU-Net sets the last deep-supervision weight to 0 and normalises, so a net with a single
+    output would get weight 0/0. Rungs with fewer than 3 stages must use the NoDS trainer."""
+    import json
+    from strokebench import config, paths
+    plans = json.load(open(paths.NNUNET_PREPROCESSED / paths.DATASETS["dwi_adc"][1] / "nnUNetPlans.json"))
+    for model, (_, conf, trainer) in config.CONTEXT_MODELS.items():
+        arch = plans["configurations"][conf]["architecture"]["arch_kwargs"]
+        n_outputs = len(arch.get("strides", [])) - 1
+        if n_outputs < 2:
+            assert trainer.endswith("NoDS"), model

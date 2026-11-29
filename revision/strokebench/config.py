@@ -48,10 +48,12 @@ ABLATION_MODELS = {
 
 # E1 context ladder (PROTOCOL.md, amendment 2026-11-26, second entry): nnU-Net recipe, batch
 # normalisation, increasing receptive field. R0 has a single resolution, so it cannot use deep
-# supervision and is trained with the otherwise identical NoDS trainer.
+# supervision and is trained with the otherwise identical NoDS trainer. The 2-stage U-Net has one
+# decoder output, so nnU-Net's deep-supervision weights (last scale set to 0, then normalised) are
+# 0/0 = NaN; it is also trained with the NoDS trainer, which is the same loss on its single output.
 CONTEXT_MODELS = {
     "ctx_r0": (PLANS, "3d_fullres_ctx_r0", "StrokeTrainerNoDS"),
-    "ctx_s2": (PLANS, "3d_fullres_ctx_s2", "StrokeTrainer"),
+    "ctx_s2": (PLANS, "3d_fullres_ctx_s2", "StrokeTrainerNoDS"),
     "ctx_s3": (PLANS, "3d_fullres_ctx_s3", "StrokeTrainer"),
     "ctx_s4": (PLANS, "3d_fullres_ctx_s4", "StrokeTrainer"),
     "ctx_s5": (PLANS, "3d_fullres_ctx_s5", "StrokeTrainer"),

@@ -214,3 +214,23 @@ Tier 3 may be reduced for compute reasons only, and the reduction is decided bef
   - The networks under-segment: median predicted volume is 2.6–4.0 mL, against 12.4 mL in the reference.
   - Clinical result, Spearman ρ with admission NIHSS: 0.06 for predicted volume, 0.25 for reference volume; difference −0.19 [−0.36, −0.04], n = 145.
   - Clinical result, Spearman ρ with 3-month mRS: 0.06 for predicted volume, 0.37 for reference volume; difference −0.31 [−0.48, −0.16], n = 129.
+
+**2026-11-29 (third entry). Two implementation problems and a storage limit, recorded before any affected result was seen.**
+
+- **ctx_s2 (E1) cannot use deep supervision.**
+  - nnU-Net's deep-supervision loss sets the weight of the lowest-resolution output to 0 and then normalises the weights.
+  - The 2-stage U-Net has a single decoder output, so its only weight becomes 0/0 = NaN. Its fold-0 run stopped at epoch 0 with a non-finite loss.
+  - This is a deterministic configuration defect, not a training instability. The rule for diverged runs (2026-11-26) is therefore not applied.
+  - ctx_s2 is trained in all folds with the NoDS trainer, as R0 already is. With one output, that is the loss the recipe intends. The NaN run is kept and not scored.
+  - A test now checks that every rung with fewer than two decoder outputs uses the NoDS trainer.
+  - Also stated now: with three stages, nnU-Net's rule leaves ctx_s3 with a single non-zero deep-supervision weight. Deep supervision therefore differs between rungs, as nnU-Net's own rule implies, and this is reported with E1.
+- **E4a fold-0 attempts 1–4 failed while writing a checkpoint, because the account's storage quota was exceeded.**
+  - These are I/O failures, not divergences, and the run is repeated unchanged.
+  - Partially written checkpoints were deleted before the repeat, so that nothing was resumed from them.
+- **The ISLES'24 MD5 check (E5c) is not done.**
+  - The Zenodo training archive is 99 GB and cannot be stored within the quota, so the partial download was stopped and deleted.
+  - The Hugging Face mirror files are used as they are. That they are identical to the Zenodo release is unverified, and this is reported as a limitation.
+  - The check can be repeated on a machine with enough storage.
+- **Exploratory, added after the E5c results were seen.**
+  - Among subjects whose nnU-Net predicted volume is less than half the reference volume, the normal-ADC share and the DWI-bright share (DWI > brain mean + 2 SD) of the reference lesion are compared with those of the other subjects.
+  - The comparison is Spearman correlation and Mann–Whitney.
