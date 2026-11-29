@@ -1,5 +1,5 @@
 {
- "status": "interim",
+ "status": "final",
  "reference": "nnunet",
  "n_lesion_positive": 247,
  "equivalence_margin": 0.02,
@@ -7,12 +7,11 @@
   "resenc_m",
   "umamba_bot",
   "omnimamba_nn",
+  "omnimamba_orig",
   "swinunetr",
   "unetr"
  ],
- "missing_from_family": [
-  "omnimamba_orig"
- ],
+ "missing_from_family": [],
  "summary": {
   "nnunet": {
    "dice": 0.7823575689007363,
@@ -45,6 +44,14 @@
    "abs_lesion_count_diff": 3.8987854251012144,
    "dice_median": 0.846031746031746,
    "missed_entirely": 3
+  },
+  "omnimamba_orig": {
+   "dice": 0.7726648808895091,
+   "lesion_f1": 0.7496545090771153,
+   "abs_volume_diff_ml": 6.421960016642347,
+   "abs_lesion_count_diff": 4.153846153846154,
+   "dice_median": 0.843465197796695,
+   "missed_entirely": 4
   },
   "swinunetr": {
    "dice": 0.7761520622729229,
@@ -112,7 +119,7 @@
    "wilcoxon_p": 0.006325324610270724,
    "share_subjects_better": 0.5748987854251012,
    "median_abs_diff": 0.01373873170437423,
-   "wilcoxon_p_holm": 0.025301298441082896
+   "wilcoxon_p_holm": 0.03162662305135362
   },
   "omnimamba_nn": {
    "mean_diff": 0.007535139814676075,
@@ -126,6 +133,19 @@
    "share_subjects_better": 0.5465587044534413,
    "median_abs_diff": 0.009891707802395455,
    "wilcoxon_p_holm": 0.35931814242178994
+  },
+  "omnimamba_orig": {
+   "mean_diff": -0.009692688011227074,
+   "ci95_low": -0.017511293071322362,
+   "ci95_high": -0.002673056033145582,
+   "ci90_low": -0.016149212826600094,
+   "ci90_high": -0.0037178663696038027,
+   "n": 247,
+   "equivalent_within_margin": true,
+   "wilcoxon_p": 0.01171069350412421,
+   "share_subjects_better": 0.41295546558704455,
+   "median_abs_diff": 0.01370506077882172,
+   "wilcoxon_p_holm": 0.04684277401649684
   },
   "swinunetr": {
    "mean_diff": -0.0062055066278133095,
@@ -151,7 +171,7 @@
    "wilcoxon_p": 1.8627351651182484e-14,
    "share_subjects_better": 0.29959514170040485,
    "median_abs_diff": 0.022364932767449885,
-   "wilcoxon_p_holm": 9.313675825591242e-14
+   "wilcoxon_p_holm": 1.117641099070949e-13
   }
  },
  "supplementary": {
