@@ -1,0 +1,26 @@
+# E1 context ladder (PROTOCOL.md 2026-11-26 second entry): nnU-Net recipe, batch norm, 250 epochs, folds 0-4
+ctx_r0 0
+ctx_s2 0
+ctx_s3 0
+ctx_s4 0
+ctx_s5 0
+ctx_r0 1
+ctx_s2 1
+ctx_s3 1
+ctx_s4 1
+ctx_s5 1
+ctx_r0 2
+ctx_s2 2
+ctx_s3 2
+ctx_s4 2
+ctx_s5 2
+ctx_r0 3
+ctx_s2 3
+ctx_s3 3
+ctx_s4 3
+ctx_s5 3
+ctx_r0 4
+ctx_s2 4
+ctx_s3 4
+ctx_s4 4
+ctx_s5 4

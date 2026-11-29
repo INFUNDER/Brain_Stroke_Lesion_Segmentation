@@ -133,6 +133,27 @@ class StrokeTrainerReplicate2(StrokeTrainer):
     the separate class name only gives it a separate result folder (run-to-run noise floor)."""
 
 
+class _SubsetMixin:
+    """E4b: train on a fixed nested subset of the fold's training subjects (strokebench.learning_curve);
+    the validation subjects are unchanged."""
+    FRACTION = None
+
+    def do_split(self):
+        from strokebench.learning_curve import SUBSETS_JSON
+        tr_keys, val_keys = super().do_split()
+        keep = load_json(str(SUBSETS_JSON))["subsets"][str(self.fold)][self.FRACTION]
+        assert set(keep) <= set(tr_keys), "subset contains subjects outside the fold's training set"
+        return sorted(keep), val_keys
+
+
+class StrokeTrainerFrac25(_SubsetMixin, StrokeTrainer):
+    FRACTION = "25"
+
+
+class StrokeTrainerFrac50(_SubsetMixin, StrokeTrainer):
+    FRACTION = "50"
+
+
 def _shorten(trainer) -> None:
     trainer.num_epochs = 2
     trainer.num_iterations_per_epoch = 6

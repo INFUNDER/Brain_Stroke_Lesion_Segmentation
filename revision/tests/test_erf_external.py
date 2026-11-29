@@ -1,0 +1,43 @@
+import numpy as np
+
+from strokebench import erf
+from strokebench.learning_curve import make_subsets
+
+
+def test_radii_of_point_and_uniform_shell():
+    m = np.zeros((11, 11, 11))
+    m[5, 5, 5] = 1.0
+    assert erf.radii(m, spacing=2.0) == {"r50_mm": 0.0, "r90_mm": 0.0}
+    m = np.zeros((11, 11, 11))
+    m[5, 5, 5] = 1.0
+    m[5, 5, 8] = 1.0                                  # 3 voxels away = 6 mm
+    assert erf.radii(m, spacing=2.0)["r90_mm"] == 6.0
+
+
+def test_crop_pads_outside_image():
+    data = np.ones((2, 10, 10, 10), dtype=np.float32)
+    p = erf.crop(data, (0, 5, 5), (6, 6, 6))
+    assert p.shape == (2, 6, 6, 6)
+    assert p[:, :3].sum() == 0 and p[:, 3:].min() == 1
+
+
+def test_choose_patches_is_deterministic_and_on_lesion():
+    segs = {f"c{i}": np.zeros((5, 5, 5)) for i in range(30)}
+    for i, s in enumerate(segs.values()):
+        if i % 3:
+            s[i % 5, 2, 2] = 1
+    a = erf.choose_patches(list(segs), lambda c: segs[c], n=5)
+    b = erf.choose_patches(list(segs), lambda c: segs[c], n=5)
+    assert a == b and len(a) == 5 and len({c for c, _ in a}) == 5
+    assert all(segs[c][v] == 1 for c, v in a)
+
+
+def test_learning_curve_subsets_nested_and_stratified():
+    cases = [f"s{i:03d}" for i in range(100)]
+    protocol = {c: "A" if i < 60 else "B" for i, c in enumerate(cases)}
+    splits = [{"train": [c for j, c in enumerate(cases) if j % 5 != f], "val": [c for j, c in enumerate(cases) if j % 5 == f]} for f in range(5)]
+    s = make_subsets(splits, protocol, seed=1)
+    for f in range(5):
+        q, h = set(s[str(f)]["25"]), set(s[str(f)]["50"])
+        assert q < h <= set(splits[f]["train"])
+        assert sum(protocol[c] == "A" for c in h) == 24 and sum(protocol[c] == "B" for c in h) == 16

@@ -32,7 +32,22 @@ def extra_configurations(base: dict) -> dict:
         return {"inherits_from": BASE,
                 "architecture": {"network_class_name": class_name, "arch_kwargs": kwargs, "_kw_requires_import": []}}
 
+    def context_rung(n_stages: int) -> dict:
+        """E1: nnU-Net's U-Net cut to its first n stages, with batch normalisation."""
+        a = copy.deepcopy(arch)
+        k = a["arch_kwargs"]
+        k["n_stages"] = n_stages
+        for key in ("features_per_stage", "kernel_sizes", "strides", "n_conv_per_stage"):
+            k[key] = k[key][:n_stages]
+        k["n_conv_per_stage_decoder"] = k["n_conv_per_stage_decoder"][:n_stages - 1]
+        k["norm_op"] = "torch.nn.modules.batchnorm.BatchNorm3d"
+        k["norm_op_kwargs"] = {"eps": 1e-05, "affine": True}
+        return {"inherits_from": BASE, "architecture": a}
+
     return {
+        # E1 context ladder (receptive field 1, 15, 35, 71, 143 voxels at 2 mm)
+        "3d_fullres_ctx_r0": standalone("strokebench.nets.context.VoxelNet"),
+        **{f"3d_fullres_ctx_s{n}": context_rung(n) for n in (2, 3, 4, 5)},
         # official U-Mamba (Bot): takes the same arguments as nnU-Net's U-Net
         "3d_fullres_umambabot": conv_like("strokebench.nets.reference.UMambaBotNet"),
         # nnU-Net's U-Net + OmniMamba layers on every skip and the bottleneck

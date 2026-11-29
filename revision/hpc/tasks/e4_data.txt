@@ -1,0 +1,17 @@
+# E4a: nnU-Net on the corrupted labels (Dataset524), folds 0-4
+nnunet 0 dwi_adc_corrupt
+nnunet 1 dwi_adc_corrupt
+nnunet 2 dwi_adc_corrupt
+nnunet 3 dwi_adc_corrupt
+nnunet 4 dwi_adc_corrupt
+# E4b: learning curve, nested 50% and 25% training subsets (data/learning_curve_subsets.json)
+nnunet 0 dwi_adc StrokeTrainerFrac50
+nnunet 1 dwi_adc StrokeTrainerFrac50
+nnunet 2 dwi_adc StrokeTrainerFrac50
+nnunet 3 dwi_adc StrokeTrainerFrac50
+nnunet 4 dwi_adc StrokeTrainerFrac50
+nnunet 0 dwi_adc StrokeTrainerFrac25
+nnunet 1 dwi_adc StrokeTrainerFrac25
+nnunet 2 dwi_adc StrokeTrainerFrac25
+nnunet 3 dwi_adc StrokeTrainerFrac25
+nnunet 4 dwi_adc StrokeTrainerFrac25

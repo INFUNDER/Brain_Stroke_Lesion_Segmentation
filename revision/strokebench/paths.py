@@ -26,6 +26,8 @@ NNUNET_RESULTS = NNUNET / "results"
 DATASETS = {
     "dwi_adc": (522, "Dataset522_ISLES22DwiAdc"),
     "dwi_adc_flair": (523, "Dataset523_ISLES22DwiAdcFlair"),
+    # E4a: the images of 522 with the corrupted labels (integer cast; 47 lesions blank)
+    "dwi_adc_corrupt": (524, "Dataset524_ISLES22DwiAdcCorruptLabels"),
 }
 
 N_CASES = 250
