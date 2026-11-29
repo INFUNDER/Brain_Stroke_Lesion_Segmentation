@@ -199,3 +199,18 @@ Tier 3 may be reduced for compute reasons only, and the reduction is decided bef
   - Stated now: the follow-up scans are post-treatment and sub-acute, a different timepoint from the acute ISLES 2022 training scans, so ADC pseudo-normalisation is expected and E5c is reported as a timepoint shift, not as a same-distribution test. ISLES'24 comes from the Technical University of Munich, one of the ISLES 2022 centres; patient overlap cannot be ruled out from the anonymised data and is reported as a limitation.
 
 - **Order:** L and E6 first (no training); then E5c inference; then E3; E1 and E4a training; then E4b.
+
+**Outcome of E3 and E5c, 2026-11-29 (recorded after running, nothing above was changed).**
+
+- **E3.** Same 20 fold-0 validation patches for every backbone. The radii holding 50% / 90% of the normalised gradient mass (mm) are: nnunet 46 / 91, resenc_m 39 / 87, umamba_bot 38 / 91, omnimamba_nn 44 / 92, omnimamba_orig 47 / 98, swinunetr 48 / 99, unetr 88 / 115. The raw-gradient variant agrees within 4 mm. Caveat for interpretation: these backbones use instance or layer normalisation, whose statistics are computed over the whole patch, so some of the gradient mass far from the centre comes through the normalisation statistics and not through local context. The E1 ladder (batch normalisation) is the test of how much context the task needs.
+- **E5c.**
+  - 149 subjects were tested; 147 have a non-empty reference.
+  - The MD5 comparison with the Zenodo archive is still pending; the download is not complete.
+  - Primary result: the nnU-Net ensemble reaches mean Dice 0.576 [0.518, 0.632] (median 0.748), with 16 lesion-positive subjects missed entirely.
+  - No other backbone is equivalent to nnU-Net. All are lower, Holm-corrected: omnimamba_nn −0.037, omnimamba_orig −0.037, resenc_m −0.063, umamba_bot −0.066, swinunetr −0.076, unetr −0.104.
+  - CF-A retained (median, fold 0) is 0.96–1.01 and CF-B retained is 0.00–0.02, the E2 pattern for every backbone.
+  - In the ISLES'24 follow-up references, the mean normal-ADC share is 0.80, against 0.57 in ISLES 2022.
+  - Predicted minus reference normal-ADC share is −0.010 to −0.026 for every backbone (within ±0.05).
+  - The networks under-segment: median predicted volume is 2.6–4.0 mL, against 12.4 mL in the reference.
+  - Clinical result, Spearman ρ with admission NIHSS: 0.06 for predicted volume, 0.25 for reference volume; difference −0.19 [−0.36, −0.04], n = 145.
+  - Clinical result, Spearman ρ with 3-month mRS: 0.06 for predicted volume, 0.37 for reference volume; difference −0.31 [−0.48, −0.16], n = 129.
