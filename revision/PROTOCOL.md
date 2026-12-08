@@ -234,3 +234,25 @@ Tier 3 may be reduced for compute reasons only, and the reduction is decided bef
 - **Exploratory, added after the E5c results were seen.**
   - Among subjects whose nnU-Net predicted volume is less than half the reference volume, the normal-ADC share and the DWI-bright share (DWI > brain mean + 2 SD) of the reference lesion are compared with those of the other subjects.
   - The comparison is Spearman correlation and Mann–Whitney.
+
+**2026-12-08. Second storage failure, and the outcome of E4a (recorded after running, nothing above was changed).**
+
+- **Storage failure.**
+  - From 2026-11-30 about 16:00, the account was again over its storage quota, and every checkpoint write failed.
+  - Repeat attempts then tried to resume from the half-written checkpoints and failed. Two trainer processes hung until the jobs were stopped on 2026-12-08.
+  - Affected runs, none of which had finished: ctx_s4 and ctx_s5 folds 2–4, and nnU-Net 25% folds 2–4. ctx_s2 fold 0 had not started.
+  - All checkpoints in those run folders were deleted, including intact `checkpoint_best` files. nnU-Net would otherwise resume from the best checkpoint, which section 3 forbids.
+  - The runs are restarted from scratch with the same recipe. Every run that finished before the failure has a complete validation summary and is kept.
+- **E4a outcome.** nnU-Net trained on the corrupted labels, folds 0–4, scored against the corrected labels. Paired Dice difference against corrected-label nnU-Net on the 247 lesion-positive subjects, fold-stratified bootstrap:
+
+  | Group | Dice, corrupted / corrected | Difference [95% CI] | Missed entirely, corrupted / corrected |
+  |---|---|---|---|
+  | All subjects | 0.631 / 0.782 | −0.151 [−0.192, −0.112] | 40 / 4 |
+  | Thin-slice (A, n = 193) | 0.773 / 0.770 | +0.003 [−0.010, +0.015] | |
+  | Thick-slice (B, n = 54) | 0.121 / 0.825 | −0.703 [−0.771, −0.630] | 37 / 0 |
+  | B1 | | −0.784 [−0.839, −0.716] | |
+  | B2 | | −0.603 [−0.721, −0.478] | |
+
+  - Description: 43 of the 47 blank labels are thick-slice subjects (26 B1, 17 B2, 4 A), so the corrupted training set teaches the model that thick-slice scans contain no lesion.
+  - The 47 subjects whose own label is blank in the corrupted set: −0.654 [−0.732, −0.574]. The other 200: −0.033 [−0.060, −0.008].
+- **E4b (interim, not an outcome).** The 50% subsets are complete: −0.013 [−0.021, −0.006] against 100%. The 25% subsets have only folds 0–1. The outcome will be recorded when all folds are done.

@@ -31,9 +31,10 @@ def load_cases() -> dict:
         return {r["case"]: r for r in csv.DictReader(f)}
 
 
-def score_fold(folder: Path, fold: int, dataset: str, splits: list, cases: dict) -> list:
+def score_fold(folder: Path, fold: int, dataset: str, splits: list, cases: dict, label_dataset: str = "") -> list:
+    """label_dataset: score against another dataset's labels (E4a: corrupted-label model vs corrected labels)."""
     val_dir = folder / f"fold_{fold}" / "validation"
-    label_dir = paths.NNUNET_RAW / paths.DATASETS[dataset][1] / "labelsTr"
+    label_dir = paths.NNUNET_RAW / paths.DATASETS[label_dataset or dataset][1] / "labelsTr"
     allowed, forbidden = set(splits[fold]["val"]), set(splits[fold]["train"])
     files = sorted(val_dir.glob("*.nii.gz"))
     found = {f.name[:-7] for f in files}
@@ -80,6 +81,8 @@ def main() -> None:
     ap.add_argument("--results-root", default=str(paths.NNUNET_RESULTS))
     ap.add_argument("--trainer-suffix", default="", help='"Debug" to score a smoke-test run')
     ap.add_argument("--trainer", default="", help="score a run made with a non-default trainer (replicates, optimiser sensitivity)")
+    ap.add_argument("--label-dataset", default="", choices=[""] + list(paths.DATASETS),
+                    help="score against this dataset's labels instead (E4a: dwi_adc_corrupt against dwi_adc)")
     ap.add_argument("--out-dir", default=str(paths.REVISION / "results" / "per_case"))
     args = ap.parse_args()
 
@@ -90,14 +93,14 @@ def main() -> None:
 
     rows = []
     for fold in args.folds:
-        rows += score_fold(folder, fold, args.dataset, splits, cases)
+        rows += score_fold(folder, fold, args.dataset, splits, cases, args.label_dataset)
     cv_rows = [r for r in rows if r["fold"] in CV_FOLDS]
     names = [r["case"] for r in cv_rows]
     assert len(names) == len(set(names)), "a subject was scored in more than one cross-validation fold"
 
     os.makedirs(args.out_dir, exist_ok=True)
     variant = "".join(f"_{v}" for v in (args.trainer, args.trainer_suffix.lower()) if v)
-    tag = f"{args.model}{variant}_{args.dataset}"
+    tag = f"{args.model}{variant}_{args.dataset}" + (f"_vs_{args.label_dataset}_labels" if args.label_dataset else "")
     out_csv = Path(args.out_dir) / f"{tag}.csv"
     with open(out_csv, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

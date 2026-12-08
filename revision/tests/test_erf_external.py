@@ -54,3 +54,12 @@ def test_context_rungs_with_one_decoder_output_skip_deep_supervision():
         n_outputs = len(arch.get("strides", [])) - 1
         if n_outputs < 2:
             assert trainer.endswith("NoDS"), model
+
+
+def test_e4_paired_uses_lesion_positive_subjects_in_both():
+    from strokebench import e4
+    ref = {f"c{i}": {"dice": "0.8", "ref_empty": "0", "pred_empty": "0", "fold": str(i % 2)} for i in range(6)}
+    ref["c5"]["ref_empty"] = "1"
+    other = {c: dict(r, dice="0.7") for c, r in ref.items() if c != "c4"}
+    r = e4.paired(ref, other)
+    assert r["n"] == 4 and abs(r["mean_diff"] + 0.1) < 1e-9 and r["folds"] == [0, 1]
