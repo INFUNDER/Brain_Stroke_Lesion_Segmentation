@@ -63,3 +63,11 @@ def test_e4_paired_uses_lesion_positive_subjects_in_both():
     other = {c: dict(r, dice="0.7") for c, r in ref.items() if c != "c4"}
     r = e4.paired(ref, other)
     assert r["n"] == 4 and abs(r["mean_diff"] + 0.1) < 1e-9 and r["folds"] == [0, 1]
+
+
+def test_e1_smallest_equivalent_rung_is_by_receptive_field():
+    from strokebench import e1
+    primary = {"ctx_r0": {"equivalent": False}, "ctx_s2": {"equivalent": False},
+               "ctx_s3": {"equivalent": True}, "ctx_s4": {"equivalent": True}}
+    assert e1.smallest_equivalent(primary) == "ctx_s3"
+    assert e1.smallest_equivalent({m: {"equivalent": False} for m in primary}) is None

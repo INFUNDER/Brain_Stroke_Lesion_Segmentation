@@ -256,3 +256,41 @@ Tier 3 may be reduced for compute reasons only, and the reduction is decided bef
   - Description: 43 of the 47 blank labels are thick-slice subjects (26 B1, 17 B2, 4 A), so the corrupted training set teaches the model that thick-slice scans contain no lesion.
   - The 47 subjects whose own label is blank in the corrupted set: −0.654 [−0.732, −0.574]. The other 200: −0.033 [−0.060, −0.008].
 - **E4b (interim, not an outcome).** The 50% subsets are complete: −0.013 [−0.021, −0.006] against 100%. The 25% subsets have only folds 0–1. The outcome will be recorded when all folds are done.
+
+**2026-12-10. Outcome of E4b, and removal of unused checkpoints (recorded after running, nothing above was changed).**
+
+- **Runs.** The restarted runs of the 2026-12-08 entry all finished: ctx_s2 fold 0, ctx_s4 and ctx_s5 folds 2–4, and nnU-Net 25% folds 2–4.
+- **E4b outcome.** nnU-Net trained on nested subsets of each fold's training subjects, all folds. Scored on the 247 lesion-positive subjects and paired against the full training set, with a fold-stratified bootstrap:
+
+  | Training subjects | Dice | Difference vs 100% [95% CI] | Missed entirely |
+  |---|---|---|---|
+  | 100% | 0.782 | — | 4 |
+  | 50% | 0.769 | −0.013 [−0.021, −0.006] | 4 |
+  | 25% | 0.735 | −0.048 [−0.062, −0.035] | 3 |
+
+  - This is description only, as pre-specified.
+  - In section 6, the five equivalent backbones differ from nnU-Net by 0.010 or less, and UNETR by −0.043.
+  - Halving the training data therefore costs about as much as the largest difference between equivalent backbones. Keeping a quarter costs about as much as UNETR's deficit, and about a third of the E4a label-error effect (−0.151).
+- **Unused checkpoints deleted.** To keep the account under its storage quota, the `checkpoint_best.pth` file was deleted from all 106 finished run folders.
+  - Nothing in the analysis reads these files. Section 3 scores the final checkpoint only, and every folder keeps its `checkpoint_final.pth` and validation outputs.
+
+**2026-12-10 (second entry). Outcome of E1 (recorded after running, nothing above was changed).**
+
+- **Runs.** All five rungs were trained in folds 0–4 and scored on the 247 lesion-positive subjects. Code: `strokebench/e1.py`; output: `results/e1_context.json`.
+- **Primary.** Each rung is paired against the 5-stage rung, with a fold-stratified bootstrap. A rung is equivalent when its 90% CI lies within ±0.02.
+
+  | Rung | Receptive field | Dice | Difference vs 5-stage [95% CI] | 90% CI | Equivalent |
+  |---|---|---|---|---|---|
+  | R0 (voxel-wise) | 2 mm | 0.347 | −0.439 [−0.466, −0.411] | [−0.462, −0.415] | no |
+  | 2-stage | 30 mm | 0.787 | +0.001 [−0.009, +0.012] | [−0.007, +0.010] | yes |
+  | 3-stage | 70 mm | 0.786 | +0.001 [−0.008, +0.011] | [−0.007, +0.009] | yes |
+  | 4-stage | 142 mm | 0.784 | −0.002 [−0.010, +0.006] | [−0.008, +0.005] | yes |
+  | 5-stage | 286 mm | 0.785 | — | — | — |
+
+  - The smallest equivalent rung is the 2-stage U-Net (15 voxels, 30 mm). **H1 is supported**: a receptive field of 70 mm or less is equivalent to the full network.
+- **Secondary, by reference lesion volume.**
+  - The 2- to 4-stage rungs differ from the 5-stage rung by at most 0.022 in every stratum, and no 95% CI excludes zero.
+  - Equivalence is shown only where the stratum is large enough: 10–70 mL (n = 87) for all three rungs; 1–10 mL (n = 95) for the 2-stage rung; above 70 mL (n = 22) for the 4-stage rung. Elsewhere the 90% CIs are wider than ±0.02 (below 1 mL n = 43, above 70 mL n = 22), so equivalence is neither shown nor rejected.
+  - R0 is worst on small lesions: −0.640 below 1 mL, against −0.31 to −0.33 above 10 mL.
+- **Secondary, normalisation.** The 5-stage batch-norm rung against instance-norm nnU-Net: +0.003 [−0.008, +0.015], equivalent.
+- **Deep supervision** differs between rungs as nnU-Net's rule implies (amendment 2026-11-29, third entry). The 2-stage rung, trained without deep supervision, is nonetheless equivalent to the deep-supervised rungs.
