@@ -294,3 +294,31 @@ Tier 3 may be reduced for compute reasons only, and the reduction is decided bef
   - R0 is worst on small lesions: −0.640 below 1 mL, against −0.31 to −0.33 above 10 mL.
 - **Secondary, normalisation.** The 5-stage batch-norm rung against instance-norm nnU-Net: +0.003 [−0.008, +0.015], equivalent.
 - **Deep supervision** differs between rungs as nnU-Net's rule implies (amendment 2026-11-29, third entry). The 2-stage rung, trained without deep supervision, is nonetheless equivalent to the deep-supervised rungs.
+
+**2026-12-10 (third entry). E7: training on physics-defined labels. Specified before any E7 model was trained.**
+
+- **Why.** E2 and analysis L showed that every backbone segments DWI brightness and includes normal-ADC tissue at about the rate the annotators did. That is an association. E7 tests whether the labels *cause* the behaviour, by changing only the labels and retraining.
+- **Known at this point:**
+  - all results above;
+  - one design fact, from the data only and no model output: restricting the 247 reference lesions to restricted-diffusion voxels keeps a median 43% of each lesion; 2 lesions become empty and 13 keep fewer than 10 voxels.
+- **Labels.**
+  - Dataset525 has the images of Dataset522 and the labels: corrected reference mask ∩ (ADC > 0) ∩ (harmonised ADC < 620 x 10^-6 mm^2/s), in native DWI space.
+  - No morphological clean-up. Subjects whose restricted label is empty keep an empty label.
+- **Training.** nnU-Net (StrokeTrainer, 250 epochs) with the plans, preprocessing and folds of Dataset522, folds 0-4. Model key `nnunet_adclabel`. It is outside the Holm family of section 6.
+- **Primary (H3).**
+  - E2 CF-A applied to the out-of-fold `nnunet_adclabel` models, with the E2 definitions unchanged: the edit uses the corrected reference lesion, and the retained fraction is relative to predicted voxels inside the corrected reference lesion. Summarised as the median with bootstrap 95% CI.
+  - H3: the median retained fraction is below 0.5. That is, a model trained on restricted-diffusion labels becomes ADC-dependent.
+  - Interpretation fixed now:
+    - H3 supported: the DWI-first behaviour of the E2 models is caused by the labels, since the same inputs, network and recipe learn ADC dependence when the labels require it.
+    - H3 not supported: the DWI dependence survives a change of labels, and the paper's causal claim about the labels is withdrawn.
+- **Secondary, ISLES 2022 (descriptive, with paired fold-stratified bootstrap against corrected-label nnU-Net):**
+  - CF-B retained fraction; Dice under CF-C (DWI only) and CF-D (ADC only), against the restricted labels;
+  - Dice against the restricted labels, for `nnunet_adclabel` and for corrected-label nnU-Net;
+  - normal-ADC share of the predicted lesion (ADC >= 620, as in analysis L).
+  - Stated now: Dice against the corrected labels is expected to fall because the target is smaller, so it is reported but is not an outcome.
+- **Secondary, ISLES'24 follow-up (frozen 5-fold ensemble; CF-A and CF-B with the fold-0 model, as in E5c):**
+  - Dice against the provided masks and against the same masks restricted to ADC < 620;
+  - CF-A and CF-B retained fractions;
+  - Spearman correlation of predicted volume with admission NIHSS and 3-month mRS, compared by paired subject bootstrap with the corrected-label nnU-Net ensemble and with the provided reference volume.
+  - No direction is predicted for the clinical correlations.
+- **Code:** `strokebench/e7.py`. Output: `results/e7_physics_labels.json`.
