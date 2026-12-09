@@ -28,6 +28,8 @@ DATASETS = {
     "dwi_adc_flair": (523, "Dataset523_ISLES22DwiAdcFlair"),
     # E4a: the images of 522 with the corrupted labels (integer cast; 47 lesions blank)
     "dwi_adc_corrupt": (524, "Dataset524_ISLES22DwiAdcCorruptLabels"),
+    # E7: the images of 522 with labels restricted to restricted diffusion (reference & harmonised ADC < 620)
+    "dwi_adc_adclabel": (525, "Dataset525_ISLES22DwiAdcRestrictedLabels"),
 }
 
 N_CASES = 250

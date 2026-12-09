@@ -1,0 +1,3 @@
+# E7: nnU-Net on physics-defined labels (Dataset525), folds 3-4
+nnunet_adclabel 3 dwi_adc_adclabel
+nnunet_adclabel 4 dwi_adc_adclabel

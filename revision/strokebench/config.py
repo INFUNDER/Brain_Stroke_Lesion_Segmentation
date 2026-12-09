@@ -60,7 +60,15 @@ CONTEXT_MODELS = {
 }
 CONTEXT_RF_MM = {"ctx_r0": 2, "ctx_s2": 30, "ctx_s3": 70, "ctx_s4": 142, "ctx_s5": 286}
 
-ALL_MODELS = {**MODELS, **LONG_SCHEDULE_MODELS, **ABLATION_MODELS, **CONTEXT_MODELS}
+# E7 (PROTOCOL.md, amendment 2026-12-10, third entry): nnU-Net trained on physics-defined labels
+# (Dataset525). Outside the Holm family of the backbone comparison, so not in MODELS.
+LABEL_MODELS = {
+    "nnunet_adclabel": (PLANS, "3d_fullres", "StrokeTrainer"),
+}
+# Models trained on a dataset other than the one they are scored or analysed with.
+MODEL_DATASET = {"nnunet_adclabel": "dwi_adc_adclabel"}
+
+ALL_MODELS = {**MODELS, **LONG_SCHEDULE_MODELS, **ABLATION_MODELS, **CONTEXT_MODELS, **LABEL_MODELS}
 
 # Optimiser-sensitivity runs (fold 0 only, reported as a supplementary table, never used for selection):
 # each model is also trained with the other optimiser family.
@@ -77,4 +85,5 @@ GPU_MEMORY_GB = {
     "unetr": 10, "swinunetr": 40, "omnimamba_nn": 32, "omnimamba_orig": 32,
     "omnimamba_nn_zonly": 24, "omnimamba_nn_nolocal": 32, "omnimamba_nn_bottleneck": 12,
     "ctx_r0": 8, "ctx_s2": 10, "ctx_s3": 10, "ctx_s4": 10, "ctx_s5": 10,
+    "nnunet_adclabel": 10,
 }

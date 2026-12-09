@@ -71,3 +71,16 @@ def test_e1_smallest_equivalent_rung_is_by_receptive_field():
                "ctx_s3": {"equivalent": True}, "ctx_s4": {"equivalent": True}}
     assert e1.smallest_equivalent(primary) == "ctx_s3"
     assert e1.smallest_equivalent({m: {"equivalent": False} for m in primary}) is None
+
+
+def test_e7_restricted_label_keeps_low_adc_lesion_voxels_only():
+    import numpy as np
+    from strokebench import e7
+    adc = np.full((4, 4, 4), 0.0008)                         # stored in mm^2/s: brain median 800 x 10^-6
+    adc[0] = 0.0                                             # outside the brain
+    adc[1, :2] = 0.0005                                      # restricted diffusion (500 x 10^-6)
+    ref = np.zeros_like(adc, dtype=bool)
+    ref[:2, :, :] = True
+    lab = e7.restrict(ref, adc)
+    assert lab.sum() == 8 and lab[1, :2].all() and not lab[0].any()
+    assert abs(e7.normal_share(ref, adc) - 0.5) < 1e-9       # 8 restricted, 8 normal among 16 brain voxels

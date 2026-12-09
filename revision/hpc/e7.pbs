@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N sb_e7pred
+#PBS -q gpu
+#PBS -l select=1:ncpus=10:ngpus=1:mem=40gb
+#PBS -j oe
+# E7 (PROTOCOL.md, amendment 2026-12-10, third entry): counterfactual predictions on ISLES 2022 and
+# ISLES'24 inference for nnunet_adclabel, then scoring. Prediction only; run after the five folds finish.
+#
+#   qsub -N sb_e7pred -l select=1:ncpus=10:ngpus=1:mem=40gb:host=gpu01 -o revision/logs/job_e7pred.log revision/hpc/e7.pbs
+#
+# Inputs must exist first: nnunet/work/counterfactual/inputs and `python -m strokebench.external --prepare`.
+# Safe to resubmit: finished predictions are skipped.
+source "$PBS_O_WORKDIR/revision/hpc/common.sh"
+exec > >(tee -a "$PBS_O_WORKDIR/revision/logs/live_${PBS_JOBNAME:-job}_${PBS_JOBID%%.*}.log") 2>&1
+gpu="$(wait_for_gpus 1 "${NEED_GB:-12}" "${MAX_WAIT_MIN:-720}")" || { echo "no GPU free"; exit 1; }
+echo "[$(date '+%F %T')] E7 predictions on GPU $gpu"
+CUDA_VISIBLE_DEVICES="$gpu" python -m strokebench.e7 --predict < /dev/null; s1=$?
+python -m strokebench.e7 --score < /dev/null; s2=$?
+echo "JOB_FINISHED status=$s1/$s2 $(date '+%F %T')"

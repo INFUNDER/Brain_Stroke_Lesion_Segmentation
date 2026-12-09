@@ -23,6 +23,7 @@ CV_FOLDS = (0, 1, 2, 3, 4)
 def result_folder(model: str, dataset: str, results_root: Path, trainer_suffix: str = "", trainer: str = "") -> Path:
     plans, configuration, default_trainer = config.ALL_MODELS[model]
     name = (trainer or default_trainer) + trainer_suffix
+    dataset = config.MODEL_DATASET.get(model, dataset)      # E7: trained on another dataset's labels
     return results_root / paths.DATASETS[dataset][1] / f"{name}__{plans}__{configuration}"
 
 
